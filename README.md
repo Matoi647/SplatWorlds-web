@@ -1,3 +1,3 @@
 # SplatWorlds: Scaling Environment Diversity with 3D Gaussian Splatting World Model for Generalizable Robot Manipulation.
 
-Project website.
+[Project website](https://matoi647.github.io/SplatWorlds-web/)
