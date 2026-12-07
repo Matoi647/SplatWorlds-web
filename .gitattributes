@@ -1,0 +1,7 @@
+assets/index-*.js -diff linguist-generated
+assets/index-*.css -diff linguist-generated
+*.spz binary
+*.json.gz binary
+*.mp4 binary
+*.webp binary
+*.woff2 binary

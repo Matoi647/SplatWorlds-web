@@ -1,0 +1,1170 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#090d11" />
+    <meta
+      name="description"
+      content="SplatWorlds generates robot training data by recomposing physics-grounded interactions across 3D Gaussian environments. Explore the interactive demo, method, and benchmark and real-robot results. AAAI 2027."
+    />
+    <title>SplatWorlds · Scaling Environment Diversity</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon-YnVSlH1L.svg" />
+    <script type="module" crossorigin src="./assets/index-B8Ck0uPg.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-D0BOTQjl.css">
+  </head>
+  <body>
+    <div class="ambient-backdrop" aria-hidden="true">
+      <div class="ambient-orb ambient-orb-primary"></div>
+      <div class="ambient-orb ambient-orb-secondary"></div>
+      <div class="ambient-orb ambient-orb-tertiary"></div>
+      <div class="ambient-grid"></div>
+    </div>
+    <div class="page-layout">
+      <aside class="contents">
+        <a class="brand" href="#top" aria-label="SplatWorlds home"
+          ><span class="brand-mark" aria-hidden="true"
+            ><i></i><i></i><i></i><i></i></span
+          >SplatWorlds<span class="brand-dot">.</span></a
+        >
+        <nav aria-label="Contents">
+          <a href="#top" aria-current="location">Paper</a>
+          <a href="#demo">Interactive Demo</a>
+          <a href="#method">Method Overview</a>
+          <a href="#dataset">Datasets &amp; Benchmark</a>
+          <a href="#scaling">Environment Diversity Scaling</a>
+          <a href="#results">Cross-Source Generalization</a>
+          <a href="#unseen-objects">Unseen Object Generalization</a>
+          <a href="#efficiency">Data Generation Efficiency</a>
+          <a href="#real-world">Real-World Experiments</a>
+          <a href="#citation">Citation</a>
+        </nav>
+      </aside>
+      <main id="app">
+        <header id="top" class="paper-header">
+          <h1>
+            <span class="paper-name">SplatWorlds</span>
+            <span class="paper-title"
+              >Scaling Environment Diversity with 3D Gaussian Splatting World
+              Model for Generalizable Robot Manipulation</span
+            >
+          </h1>
+          <p class="paper-authors">
+            Wenzhi He<sup>1</sup> <span>·</span> Yang Li<sup>1</sup>
+          </p>
+          <p class="paper-affiliation">
+            <sup>1</sup> East China Normal University
+          </p>
+          <p class="paper-venue">AAAI 2027</p>
+          <div class="paper-links">
+            <span
+              class="paper-link unavailable"
+              aria-disabled="true"
+              title="The paper link has not been published yet"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 3h7l4 4v14H7zM14 3v5h4M10 12h5M10 16h5" />
+              </svg>
+              Paper
+            </span>
+            <span
+              class="paper-link unavailable"
+              aria-disabled="true"
+              title="The code repository has not been published yet"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m8 7-5 5 5 5m8-10 5 5-5 5M14 4l-4 16" />
+              </svg>
+              Code
+            </span>
+            <span
+              class="paper-link unavailable"
+              aria-disabled="true"
+              title="The Hugging Face datasets have not been published yet"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <ellipse cx="12" cy="5" rx="8" ry="3" />
+                <path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0" />
+              </svg>
+              Datasets
+            </span>
+            <a class="paper-link" href="#citation">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M12 7v14M3 3h6a3 3 0 0 1 3 3 3 3 0 0 1 3-3h6v17h-6a3 3 0 0 0-3 1 3 3 0 0 0-3-1H3Z"
+                />
+              </svg>
+              BibTeX
+            </a>
+          </div>
+        </header>
+
+        <div id="demo" class="section-intro">
+          <h2 data-index="01">Interactive Demo</h2>
+        </div>
+        <section class="explorer" aria-label="Interactive 3D data explorer">
+          <div class="selection-bar">
+            <div class="task-select">
+              <span class="task-label">TASKS</span>
+              <div
+                class="task-tabs"
+                id="task-tabs"
+                role="tablist"
+                aria-label="Robot task"
+              ></div>
+            </div>
+            <div class="trajectory-select">
+              <label for="trajectory">TRAJECTORY</label
+              ><select id="trajectory" aria-label="Trajectory"></select>
+            </div>
+          </div>
+          <div id="viewer-shell" class="viewer-shell">
+            <div id="viewer" class="viewer">
+              <div class="viewer-top">
+                <div class="view-actions">
+                  <button
+                    id="toggle-controls"
+                    class="icon-button"
+                    aria-label="Hide playback controls"
+                    aria-controls="playback-controls"
+                    aria-expanded="true"
+                    title="Hide playback controls"
+                    hidden
+                  ></button>
+                  <button
+                    id="viewer-info"
+                    class="icon-button"
+                    aria-label="Show interaction guide"
+                    aria-controls="interaction-guide"
+                    aria-expanded="false"
+                    title="Interaction guide"
+                  ></button>
+                  <button
+                    id="reset-camera"
+                    class="icon-button"
+                    aria-label="Reset camera"
+                    title="Reset camera"
+                  ></button
+                  ><button
+                    id="fullscreen"
+                    class="icon-button"
+                    aria-label="Toggle fullscreen"
+                    title="Fullscreen"
+                  ></button>
+                </div>
+              </div>
+              <section
+                id="interaction-guide"
+                class="interaction-guide"
+                aria-labelledby="interaction-guide-title"
+                hidden
+              >
+                <div class="guide-heading">
+                  <h3 id="interaction-guide-title">Explore in 3D</h3>
+                  <button
+                    id="close-guide"
+                    class="icon-button"
+                    aria-label="Close interaction guide"
+                  ></button>
+                </div>
+                <div class="guide-performance">
+                  <span>Rendering</span>
+                  <output id="render-fps" aria-label="Render frame rate"
+                    >— FPS</output
+                  >
+                </div>
+                <dl>
+                  <div>
+                    <dt>Rotate</dt>
+                    <dd>Left-drag · One-finger drag</dd>
+                  </div>
+                  <div>
+                    <dt>Pan</dt>
+                    <dd>Right-drag · Two-finger drag</dd>
+                  </div>
+                  <div>
+                    <dt>Zoom</dt>
+                    <dd>Scroll · Pinch</dd>
+                  </div>
+                  <div>
+                    <dt>Reset view</dt>
+                    <dd>Click the camera icon</dd>
+                  </div>
+                  <div>
+                    <dt>Play / pause</dt>
+                    <dd>Play button · <kbd>Space</kbd></dd>
+                  </div>
+                  <div>
+                    <dt>Full screen</dt>
+                    <dd>Expand icon · <kbd>Esc</kbd> to exit</dd>
+                  </div>
+                </dl>
+              </section>
+              <div id="loading" class="loading" role="status">
+                <span class="spinner" aria-hidden="true"
+                  ><i></i><i></i><i></i><i></i></span
+                ><strong id="loading-title">Preparing your world</strong
+                ><span id="loading-detail">Loading Gaussian splats…</span>
+              </div>
+              <div id="error" class="error" role="alert" hidden>
+                <strong>Unable to open this world</strong>
+                <p id="error-detail"></p>
+                <button id="retry">Try again</button>
+              </div>
+            </div>
+            <div id="playback-controls" class="player">
+              <button
+                id="play"
+                class="play-button"
+                aria-label="Pause playback"
+              ></button>
+              <button
+                id="restart"
+                class="icon-button"
+                aria-label="Restart trajectory"
+                title="Restart"
+              ></button>
+              <input
+                id="timeline"
+                class="timeline"
+                type="range"
+                min="0"
+                max="1000"
+                value="0"
+                step="1"
+                aria-label="Trajectory playback position"
+              />
+              <label class="speed-select"
+                ><select id="speed" aria-label="Playback speed">
+                  <option value="0.5">0.5×</option>
+                  <option value="1" selected>1×</option>
+                  <option value="2">2×</option>
+                </select></label
+              >
+              <span class="player-divider"></span>
+              <button id="auto-cycle" class="auto-cycle" aria-pressed="true">
+                <span class="toggle"><i></i></span>Auto tour
+              </button>
+              <div
+                class="resolution-control"
+                role="group"
+                aria-label="Render resolution"
+              >
+                <label for="resolution-scale">Resolution</label>
+                <button
+                  id="resolution-auto"
+                  aria-label="Automatic resolution"
+                  aria-pressed="true"
+                >
+                  Auto
+                </button>
+                <input
+                  id="resolution-scale"
+                  type="range"
+                  min="0.5"
+                  max="1.5"
+                  step="0.1"
+                  value="1"
+                  aria-label="Resolution scale"
+                  title="Render resolution relative to the viewer size"
+                />
+                <output
+                  id="resolution-value"
+                  for="resolution-scale"
+                  aria-label="Current resolution scale"
+                  >1×</output
+                >
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section
+          id="environments"
+          class="worlds-section"
+          aria-label="Choose your world"
+        >
+          <div id="worlds" class="worlds"></div>
+        </section>
+
+        <section id="method" class="research-section">
+          <h2 data-index="02">Method Overview</h2>
+          <p class="section-lead">
+            SplatWorlds separates static 3D scenes from dynamic robot–object
+            interactions.
+          </p>
+          <div class="method-steps">
+            <article>
+              <span class="step-number">01</span>
+              <h3>Construct environments</h3>
+              <p>
+                Generate 3D Gaussian scenes from structured prompts. Identify
+                suitable tabletops and working sides, then align each workspace
+                with the robot.
+              </p>
+            </article>
+            <article>
+              <span class="step-number">02</span>
+              <h3>Collect interactions</h3>
+              <p>
+                Use motion planning and physics simulation to collect successful
+                trajectories. Save robot states, actions, camera poses, and
+                foreground images with their masks.
+              </p>
+            </article>
+            <article>
+              <span class="step-number">03</span>
+              <h3>Recompose observations</h3>
+              <p>
+                Render new scene backgrounds from the recorded cameras and
+                composite the robot–object foregrounds. States, actions, and
+                task instructions stay unchanged.
+              </p>
+            </article>
+          </div>
+          <figure class="research-figure paper-figure">
+            <a
+              href="./assets/paper/figures/method_pipeline.svg"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Open full-size method diagram"
+              ><img
+                width="960"
+                height="540"
+                src="./assets/paper/figures/method_pipeline.svg"
+                alt="Three-stage pipeline: 3DGS environment construction, decoupled physics and rendering for online collection, and offline environment recomposition."
+                loading="lazy"
+            /></a>
+          </figure>
+          <h3>Multi-view training data</h3>
+          <figure
+            class="research-figure comparison-figure"
+            id="data-comparison"
+          >
+            <div
+              class="comparison-scroll"
+              tabindex="0"
+              role="region"
+              aria-label="Figure 3 image comparison, scroll horizontally to see all six methods"
+            >
+              <table id="comparison-matrix">
+                <caption>
+                  Figure 3 · Training observations across data sources
+                </caption>
+                <thead></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <figcaption>
+              Each example shows the head camera above the two wrist cameras.
+              Select an image to view all three cameras at full size.
+            </figcaption>
+          </figure>
+        </section>
+
+        <section
+          id="dataset"
+          class="research-section"
+          aria-labelledby="dataset-title"
+        >
+          <h2 id="dataset-title" data-index="03">Datasets &amp; Benchmark</h2>
+          <div class="finding-grid">
+            <article>
+              <h3>SplatWorlds-1K</h3>
+              <p>
+                <strong>500 generated scenes</strong> provide
+                <strong>1,116 manipulation environments</strong>. Each
+                environment pairs a 3D Gaussian scene with a valid tabletop
+                workspace and working direction. A scene can support multiple
+                workspaces.
+              </p>
+            </article>
+            <article>
+              <h3>Interaction data</h3>
+              <p>
+                <strong>500 successful seeds per task</strong> are recomposed
+                into <strong>1,000 training trajectories per task</strong> for
+                HandOverBottle, PickPlaceLemon, and StackCube. Each sample
+                contains three-camera observations, robot states, and actions.
+              </p>
+            </article>
+          </div>
+          <h3>SplatWorlds-Benchmark</h3>
+          <p>
+            Four unseen environment sources test generalization beyond the
+            training distribution. Training and evaluation share neither 3D
+            scenes nor workspaces.
+          </p>
+          <div class="benchmark-source-grid">
+            <article class="benchmark-source" data-source="splatworlds">
+              <a
+                href="./assets/paper/figures/benchmark-splatworlds.webp"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Enlarge SplatWorlds-unseen environment"
+              >
+                <img
+                  src="./assets/paper/figures/benchmark-splatworlds.webp"
+                  width="640"
+                  height="480"
+                  loading="lazy"
+                  decoding="async"
+                  alt="A held-out HY-World scene in SplatWorlds-Benchmark"
+                />
+              </a>
+              <div class="benchmark-source-body">
+                <h4>SplatWorlds-unseen</h4>
+                <dl class="benchmark-counts">
+                  <div>
+                    <dt>Scene pool</dt>
+                    <dd>50</dd>
+                  </div>
+                  <div>
+                    <dt>Evaluated</dt>
+                    <dd>10</dd>
+                  </div>
+                </dl>
+              </div>
+            </article>
+            <article class="benchmark-source" data-source="marble">
+              <a
+                href="./assets/paper/figures/benchmark-marble.webp"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Enlarge Marble environment"
+              >
+                <img
+                  src="./assets/paper/figures/benchmark-marble.webp"
+                  width="640"
+                  height="480"
+                  loading="lazy"
+                  decoding="async"
+                  alt="A Marble scene in SplatWorlds-Benchmark"
+                />
+              </a>
+              <div class="benchmark-source-body">
+                <h4>Marble</h4>
+                <dl class="benchmark-counts">
+                  <div>
+                    <dt>Scene pool</dt>
+                    <dd>10</dd>
+                  </div>
+                  <div>
+                    <dt>Evaluated</dt>
+                    <dd>10</dd>
+                  </div>
+                </dl>
+              </div>
+            </article>
+            <article class="benchmark-source" data-source="interiorgs">
+              <a
+                href="./assets/paper/figures/benchmark-interiorgs.webp"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Enlarge InteriorGS environment"
+              >
+                <img
+                  src="./assets/paper/figures/benchmark-interiorgs.webp"
+                  width="640"
+                  height="480"
+                  loading="lazy"
+                  decoding="async"
+                  alt="An InteriorGS scene in SplatWorlds-Benchmark"
+                />
+              </a>
+              <div class="benchmark-source-body">
+                <h4>InteriorGS</h4>
+                <dl class="benchmark-counts">
+                  <div>
+                    <dt>Scene pool</dt>
+                    <dd>50</dd>
+                  </div>
+                  <div>
+                    <dt>Evaluated</dt>
+                    <dd>10</dd>
+                  </div>
+                </dl>
+              </div>
+            </article>
+            <article class="benchmark-source" data-source="real2sim">
+              <a
+                href="./assets/paper/figures/benchmark-real2sim.webp"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Enlarge Real2Sim environment"
+              >
+                <img
+                  src="./assets/paper/figures/benchmark-real2sim.webp"
+                  width="640"
+                  height="480"
+                  loading="lazy"
+                  decoding="async"
+                  alt="A Real2Sim scene in SplatWorlds-Benchmark"
+                />
+              </a>
+              <div class="benchmark-source-body">
+                <h4>Real2Sim</h4>
+                <dl class="benchmark-counts">
+                  <div>
+                    <dt>Scene pool</dt>
+                    <dd>5</dd>
+                  </div>
+                  <div>
+                    <dt>Evaluated</dt>
+                    <dd>5</dd>
+                  </div>
+                </dl>
+              </div>
+            </article>
+          </div>
+          <p class="figure-note">
+            Each task and source has 100 evaluation trials with randomized
+            initial object poses: 10 trials per environment for the first three
+            sources, and 20 per environment for Real2Sim. Images are examples
+            from the paper's supplementary benchmark.
+          </p>
+        </section>
+
+        <section id="scaling" class="research-section">
+          <h2 data-index="04">Environment Diversity Scaling</h2>
+          <figure
+            class="research-figure scaling-figure"
+            id="scaling-figure"
+            data-show="all"
+          >
+            <div class="scaling-chart-card">
+              <div class="scaling-toolbar">
+                <div
+                  class="policy-controls"
+                  role="group"
+                  aria-label="Policies shown in Figure 4"
+                >
+                  <button
+                    type="button"
+                    data-scaling-policy="all"
+                    aria-pressed="true"
+                  >
+                    Both
+                  </button>
+                  <button
+                    type="button"
+                    data-scaling-policy="pi05"
+                    aria-pressed="false"
+                  >
+                    π<sub>0.5</sub>
+                  </button>
+                  <button
+                    type="button"
+                    data-scaling-policy="act"
+                    aria-pressed="false"
+                  >
+                    ACT
+                  </button>
+                </div>
+                <span>Hover or tap a point for its value</span>
+              </div>
+              <div class="scaling-legend" aria-label="Chart legend">
+                <span class="legend-splat"><i></i>SplatWorlds</span>
+                <span class="legend-robosplat"><i></i>RoboSplat</span>
+                <span class="legend-roboverse"
+                  ><i></i>RoboVerse · 131 environments</span
+                >
+              </div>
+              <div class="scaling-policy-key">
+                <span>○ / □ ACT</span><span>● / ■ π<sub>0.5</sub></span>
+              </div>
+              <div
+                class="scaling-plot"
+                tabindex="0"
+                role="region"
+                aria-label="Environment scaling chart"
+              >
+                <svg
+                  id="scaling-chart"
+                  viewBox="0 0 880 470"
+                  role="img"
+                  aria-labelledby="scaling-chart-title scaling-chart-desc"
+                >
+                  <title id="scaling-chart-title">
+                    Figure 4. Success as training environment diversity
+                    increases
+                  </title>
+                  <desc id="scaling-chart-desc">
+                    Success on held-out SplatWorlds-unseen with 1,000
+                    trajectories per task. The horizontal axis uses a
+                    logarithmic scale. SplatWorlds pi 0.5 improves from 38.3% to
+                    82.7%; ACT peaks at 69.3% with 100 environments.
+                  </desc>
+                </svg>
+              </div>
+              <div
+                id="scaling-tooltip"
+                class="scaling-tooltip"
+                role="status"
+                hidden
+              ></div>
+            </div>
+            <figcaption>
+              Figure 4 · Success on SplatWorlds-unseen at a fixed budget of
+              1,000 training trajectories per task, using data from Tables 2 and
+              3. The horizontal axis is logarithmic. Filled markers indicate
+              π<sub>0.5</sub>; hollow markers indicate ACT. Error bars show 95%
+              scene-bootstrap confidence intervals.
+            </figcaption>
+          </figure>
+          <div class="finding-grid">
+            <article>
+              <h3>π<sub>0.5</sub>: 82.7% at 1,000 environments</h3>
+              <p>
+                At the same trajectory budget, success rises from 38.3% with one
+                environment to 82.7% with 1,000. The 1,000-environment setting
+                exceeds RoboSplat by 9.7 percentage points.
+              </p>
+            </article>
+            <article>
+              <h3>ACT: 69.3% at 100 environments</h3>
+              <p>
+                Success peaks at 69.3% with 100 environments and reaches 56.3%
+                with 1,000. Spreading a fixed trajectory budget across more
+                environments also reduces the examples available per
+                environment.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <section id="results" class="research-section">
+          <h2 data-index="05">Cross-Source Generalization</h2>
+          <p class="section-lead">
+            π<sub>0.5</sub> reaches 82.7% mean success, compared with 72.4% for
+            the best RoboSplat setting.
+          </p>
+          <p>
+            The tables compare ACT and π<sub>0.5</sub> on
+            <a href="#dataset">SplatWorlds-Benchmark</a>. Success is averaged
+            equally across the three tasks and four environment sources.
+          </p>
+          <h3>Cross-source benchmark</h3>
+          <div class="result-toolbar">
+            <div
+              class="policy-controls"
+              role="group"
+              aria-label="Policy for benchmark results"
+            >
+              <button type="button" data-policy="pi05" aria-pressed="true">
+                π<sub>0.5</sub></button
+              ><button type="button" data-policy="act" aria-pressed="false">
+                ACT
+              </button>
+            </div>
+            <span>Success (%) · 95% scene-bootstrap CI</span>
+          </div>
+          <div
+            class="table-scroll"
+            tabindex="0"
+            role="region"
+            aria-label="Cross-source benchmark results"
+          >
+            <table id="benchmark-results">
+              <caption>
+                π<sub>0.5</sub>
+                · Cross-source benchmark · Table 4
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Training data</th>
+                  <th scope="col">Environments</th>
+                  <th
+                    scope="col"
+                    class="source-label"
+                    data-source="splatworlds"
+                  >
+                    SW-unseen
+                  </th>
+                  <th scope="col" class="source-label" data-source="marble">
+                    Marble
+                  </th>
+                  <th scope="col" class="source-label" data-source="interiorgs">
+                    InteriorGS
+                  </th>
+                  <th scope="col" class="source-label" data-source="real2sim">
+                    Real2Sim
+                  </th>
+                  <th scope="col">Average</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p class="figure-note">
+            All policies use 1,000 training trajectories per task. Environment
+            counts refer to scene–workspace pairs for SplatWorlds, appearance
+            configurations for RoboSplat, and tabletop materials for RoboVerse.
+            Brackets show 95% scene-bootstrap confidence intervals.
+          </p>
+          <h3>Comparison with a 2D world model</h3>
+          <p>
+            With 50 training trajectories per task, SplatWorlds + Difix achieves
+            55.8% mean success across the four sources, compared with 49.1% for
+            Cosmos 3.
+          </p>
+          <div
+            class="table-scroll"
+            tabindex="0"
+            role="region"
+            aria-label="Comparison with Cosmos 3"
+          >
+            <table id="cosmos-results">
+              <caption>
+                π<sub>0.5</sub>
+                · Success (%) · 50 trajectories per task · Table 5
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Training data</th>
+                  <th
+                    scope="col"
+                    class="source-label"
+                    data-source="splatworlds"
+                  >
+                    SW-unseen
+                  </th>
+                  <th scope="col" class="source-label" data-source="marble">
+                    Marble
+                  </th>
+                  <th scope="col" class="source-label" data-source="interiorgs">
+                    InteriorGS
+                  </th>
+                  <th scope="col" class="source-label" data-source="real2sim">
+                    Real2Sim
+                  </th>
+                  <th scope="col">Average</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p class="figure-note">
+            Brackets show 95% scene-bootstrap confidence intervals.
+          </p>
+          <h3>Rollouts in unseen environments</h3>
+          <p>
+            A π<sub>0.5</sub> policy trained on SplatWorlds data is evaluated
+            across the four benchmark sources. Each video combines the head
+            camera and two wrist cameras.
+          </p>
+          <div id="benchmark-videos" class="benchmark-videos">
+            <figure>
+              <video
+                width="1440"
+                height="360"
+                controls
+                playsinline
+                muted
+                preload="none"
+                poster="./assets/paper/videos/benchmark-hyworld.webp"
+                aria-label="HandOverBottle rollout in SplatWorlds-unseen"
+              >
+                <source
+                  src="./assets/paper/videos/benchmark-hyworld.mp4"
+                  type="video/mp4"
+                />
+              </video>
+              <figcaption>
+                <span class="source-label" data-source="splatworlds"
+                  >SplatWorlds-unseen</span
+                >
+                · HandOverBottle
+              </figcaption>
+            </figure>
+            <figure>
+              <video
+                width="1440"
+                height="360"
+                controls
+                playsinline
+                muted
+                preload="none"
+                poster="./assets/paper/videos/benchmark-marble.webp"
+                aria-label="HandOverBottle rollout in Marble"
+              >
+                <source
+                  src="./assets/paper/videos/benchmark-marble.mp4"
+                  type="video/mp4"
+                />
+              </video>
+              <figcaption>
+                <span class="source-label" data-source="marble">Marble</span> ·
+                HandOverBottle
+              </figcaption>
+            </figure>
+            <figure>
+              <video
+                width="1440"
+                height="360"
+                controls
+                playsinline
+                muted
+                preload="none"
+                poster="./assets/paper/videos/benchmark-interiorgs.webp"
+                aria-label="PickPlaceLemon rollout in InteriorGS"
+              >
+                <source
+                  src="./assets/paper/videos/benchmark-interiorgs.mp4"
+                  type="video/mp4"
+                />
+              </video>
+              <figcaption>
+                <span class="source-label" data-source="interiorgs"
+                  >InteriorGS</span
+                >
+                · PickPlaceLemon
+              </figcaption>
+            </figure>
+            <figure>
+              <video
+                width="1440"
+                height="360"
+                controls
+                playsinline
+                muted
+                preload="none"
+                poster="./assets/paper/videos/benchmark-real2sim.webp"
+                aria-label="StackCube rollout in Real2Sim"
+              >
+                <source
+                  src="./assets/paper/videos/benchmark-real2sim.mp4"
+                  type="video/mp4"
+                />
+              </video>
+              <figcaption>
+                <span class="source-label" data-source="real2sim"
+                  >Real2Sim</span
+                >
+                · StackCube
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section id="unseen-objects" class="research-section">
+          <h2 data-index="06">Unseen Object Generalization</h2>
+          <p class="section-lead">
+            SplatWorlds-1000 achieves 54.7% success on unseen fruits, compared
+            with 18.8% for RoboSplat-1000.
+          </p>
+          <p>
+            Without retraining, we evaluate π<sub>0.5</sub> models trained on
+            SplatWorlds-1000 and RoboSplat-1000 on four unseen SAM-3D-Objects
+            fruits using PickPlaceLemon's position ranges. Each method runs 80
+            trials per fruit across four environment sources, for 320 trials in
+            total.
+          </p>
+          <figure class="research-figure" id="unseen-object-results">
+            <div class="bar-chart-card">
+              <div class="scaling-toolbar">
+                <span>π<sub>0.5</sub> · No retraining</span>
+                <span>80 trials per fruit · 320 per method</span>
+              </div>
+              <div
+                class="bar-chart-legend"
+                aria-label="Training data legend"
+              ></div>
+              <div
+                class="bar-chart-scroll"
+                tabindex="0"
+                role="region"
+                aria-label="Unseen object success rate comparison"
+              >
+                <svg
+                  id="unseen-object-chart"
+                  class="bar-chart"
+                  viewBox="0 0 960 370"
+                  role="group"
+                ></svg>
+              </div>
+              <div class="scaling-tooltip bar-chart-tooltip" hidden></div>
+            </div>
+          </figure>
+        </section>
+
+        <section id="efficiency" class="research-section">
+          <h2 data-index="07">Data Generation Efficiency</h2>
+          <p class="section-lead">
+            6.0 seconds per additional offline training sample.
+          </p>
+          <p>
+            Once scenes and interaction seeds are available, new samples require
+            scene alignment, background rendering, and foreground compositing.
+            Cosmos 3 takes 6,645.6 seconds per sample. The table reports
+            throughput-based wall-clock costs under the listed configurations.
+          </p>
+          <div
+            class="table-scroll"
+            tabindex="0"
+            role="region"
+            aria-label="Data generation costs"
+          >
+            <table>
+              <caption>
+                Data generation cost · Table 1
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Pipeline</th>
+                  <th scope="col">Configuration</th>
+                  <th scope="col">Time</th>
+                  <th scope="col">Cost unit</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Human teleoperation</th>
+                  <td>Real robot</td>
+                  <td>33.4 s</td>
+                  <td>Per sample</td>
+                </tr>
+                <tr>
+                  <th scope="row">HY-World 2.0</th>
+                  <td>1 × H20</td>
+                  <td>6,175.2 s</td>
+                  <td>Per scene · one-time</td>
+                </tr>
+                <tr>
+                  <th scope="row">Cosmos 3</th>
+                  <td>1 × H20</td>
+                  <td>6,645.6 s</td>
+                  <td>Per sample</td>
+                </tr>
+                <tr>
+                  <th scope="row">SplatWorlds online</th>
+                  <td>1 × RTX 3090 · 3 processes</td>
+                  <td>44.8 s</td>
+                  <td>Per interaction seed</td>
+                </tr>
+                <tr class="our-result best-result">
+                  <th scope="row">SplatWorlds offline</th>
+                  <td>1 × RTX 3090 · 8 processes</td>
+                  <td>6.0 s</td>
+                  <td>Per recomposed sample</td>
+                </tr>
+                <tr class="our-result">
+                  <th scope="row">SplatWorlds + Difix</th>
+                  <td>1 × RTX 3090</td>
+                  <td>345.6 s</td>
+                  <td>Per repaired sample</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="real-world" class="research-section">
+          <h2 data-index="08">Real-World Experiments</h2>
+          <p class="section-lead">
+            Combining real and synthetic data raises success from 72.2% to
+            91.1%.
+          </p>
+          <p>
+            Real-robot evaluation uses an AgileX Cobot Magic dual-arm robot in
+            three unseen environments. The mixed π<sub>0.5</sub> policy uses 50
+            real and 900 SplatWorlds trajectories per task; the real-only
+            baseline uses 50 real trajectories per task.
+          </p>
+          <figure class="research-figure" id="real-world-results">
+            <div class="bar-chart-card">
+              <div class="scaling-toolbar">
+                <div
+                  class="policy-controls"
+                  role="group"
+                  aria-label="Real-world result metric"
+                >
+                  <button
+                    type="button"
+                    data-real-metric="success"
+                    aria-pressed="true"
+                  >
+                    Success rate
+                  </button>
+                  <button
+                    type="button"
+                    data-real-metric="score"
+                    aria-pressed="false"
+                  >
+                    Mean score
+                  </button>
+                </div>
+                <span>π<sub>0.5</sub> · 30 trials per task</span>
+              </div>
+              <div
+                class="bar-chart-legend"
+                aria-label="Training data legend"
+              ></div>
+              <div
+                class="bar-chart-scroll"
+                tabindex="0"
+                role="region"
+                aria-label="Real-world policy evaluation chart"
+              >
+                <svg
+                  id="real-world-chart"
+                  class="bar-chart"
+                  viewBox="0 0 960 370"
+                  role="group"
+                ></svg>
+              </div>
+              <div
+                id="real-world-tooltip"
+                class="scaling-tooltip bar-chart-tooltip"
+                hidden
+              ></div>
+            </div>
+          </figure>
+          <p class="figure-note">
+            Supplementary results, with 10 trials per task in each environment.
+            Scores: 3 = first-attempt success, 2 = success after retry, 1 =
+            partial completion, 0 = failure. Scores of 2 or 3 count as success.
+          </p>
+          <h3>Rollouts on the real robot</h3>
+          <div class="real-videos">
+            <figure>
+              <video
+                width="1440"
+                height="360"
+                controls
+                playsinline
+                muted
+                preload="none"
+                poster="./assets/paper/videos/real-handover.webp"
+                aria-label="Real robot HandOverBottle rollout"
+              >
+                <source
+                  src="./assets/paper/videos/real-handover.mp4"
+                  type="video/mp4"
+                />
+              </video>
+              <figcaption>
+                HandOverBottle · Real + SplatWorlds policy
+              </figcaption>
+            </figure>
+            <figure>
+              <video
+                width="1440"
+                height="360"
+                controls
+                playsinline
+                muted
+                preload="none"
+                poster="./assets/paper/videos/real-pickplace.webp"
+                aria-label="Real robot PickPlaceLemon rollout"
+              >
+                <source
+                  src="./assets/paper/videos/real-pickplace.mp4"
+                  type="video/mp4"
+                />
+              </video>
+              <figcaption>
+                PickPlaceLemon · Real + SplatWorlds policy
+              </figcaption>
+            </figure>
+            <figure>
+              <video
+                width="1440"
+                height="360"
+                controls
+                playsinline
+                muted
+                preload="none"
+                poster="./assets/paper/videos/real-stack.webp"
+                aria-label="Real robot StackCube rollout"
+              >
+                <source
+                  src="./assets/paper/videos/real-stack.mp4"
+                  type="video/mp4"
+                />
+              </video>
+              <figcaption>StackCube · Real + SplatWorlds policy</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section id="citation" class="research-section citation-section">
+          <h2 data-index="09">Citation</h2>
+          <p>
+            If you find SplatWorlds useful, please cite our AAAI 2027 paper.
+          </p>
+          <div class="citation-box">
+            <button type="button" id="copy-citation">Copy BibTeX</button>
+            <pre><code id="bibtex">@inproceedings{he2027splatworlds,
+  title     = {SplatWorlds: Scaling Environment Diversity with 3D Gaussian Splatting World Model for Generalizable Robot Manipulation},
+  author    = {He, Wenzhi and Li, Yang},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2027}
+}</code></pre>
+          </div>
+          <p id="copy-status" class="copy-status" role="status"></p>
+        </section>
+      </main>
+    </div>
+    <dialog
+      id="gallery-lightbox"
+      class="gallery-lightbox"
+      aria-label="Image viewer"
+    >
+      <div class="lightbox-frame">
+        <div class="lightbox-bar">
+          <div class="lightbox-meta">
+            <span id="lightbox-counter" class="lightbox-counter" hidden></span>
+            <p id="lightbox-caption" class="lightbox-caption"></p>
+          </div>
+          <div class="lightbox-actions">
+            <a
+              id="lightbox-original"
+              class="lightbox-action"
+              target="_blank"
+              rel="noreferrer"
+              >Open original</a
+            >
+            <button
+              type="button"
+              id="lightbox-close"
+              class="lightbox-icon"
+              aria-label="Close image viewer"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m6 6 12 12M18 6 6 18" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="lightbox-stage">
+          <button
+            type="button"
+            id="lightbox-prev"
+            class="lightbox-nav lightbox-prev"
+            aria-label="Previous image"
+            hidden
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m15 6-6 6 6 6" />
+            </svg>
+          </button>
+          <div id="lightbox-media" class="lightbox-media">
+            <img id="lightbox-image" alt="" />
+          </div>
+          <button
+            type="button"
+            id="lightbox-next"
+            class="lightbox-nav lightbox-next"
+            aria-label="Next image"
+            hidden
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m9 6 6 6-6 6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </dialog>
+  </body>
+</html>
