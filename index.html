@@ -293,35 +293,37 @@
         <section id="method" class="research-section">
           <h2 data-index="02">Method Overview</h2>
           <p class="section-lead">
-            SplatWorlds separates static 3D scenes from dynamic robot–object
-            interactions.
+            One physics-grounded interaction can appear in many environments.
+            SplatWorlds reuses the robot–object motion while changing the 3D
+            scene seen by each camera.
           </p>
           <div class="method-steps">
             <article>
               <span class="step-number">01</span>
               <h3>Construct environments</h3>
               <p>
-                Generate 3D Gaussian scenes from structured prompts. Identify
-                suitable tabletops and working sides, then align each workspace
-                with the robot.
+                Generate 3D Gaussian scenes from structured prompts. Find
+                tabletops where the robot can work, select a working side, and
+                align each workspace with the robot.
               </p>
             </article>
             <article>
               <span class="step-number">02</span>
               <h3>Collect interactions</h3>
               <p>
-                Use motion planning and physics simulation to collect successful
-                trajectories. Save robot states, actions, camera poses, and
-                foreground images with their masks.
+                Plan and execute trajectories in physics simulation. Record
+                successful robot states and actions alongside camera poses and
+                masked robot–object images as reusable interaction seeds.
               </p>
             </article>
             <article>
               <span class="step-number">03</span>
               <h3>Recompose observations</h3>
               <p>
-                Render new scene backgrounds from the recorded cameras and
-                composite the robot–object foregrounds. States, actions, and
-                task instructions stay unchanged.
+                Render a new scene from the recorded camera poses and combine it
+                with the saved robot–object foreground. The resulting views
+                share one 3D environment and keep the same states, actions, and
+                task instruction.
               </p>
             </article>
           </div>
@@ -375,28 +377,29 @@
             <article>
               <h3>SplatWorlds-1K</h3>
               <p>
-                <strong>500 generated scenes</strong> provide
-                <strong>1,116 manipulation environments</strong>. Each
-                environment pairs a 3D Gaussian scene with a valid tabletop
-                workspace and working direction. A scene can support multiple
-                workspaces.
+                <strong>500 generated scenes</strong> yield
+                <strong>1,116 manipulation environments</strong>. A scene can
+                offer multiple tabletops or working sides, each aligned as a
+                separate robot workspace.
               </p>
             </article>
             <article>
               <h3>Interaction data</h3>
               <p>
-                <strong>500 successful seeds per task</strong> are recomposed
-                into <strong>1,000 training trajectories per task</strong> for
-                HandOverBottle, PickPlaceLemon, and StackCube. Each sample
-                contains three-camera observations, robot states, and actions.
+                For HandOverBottle, PickPlaceLemon, and StackCube,
+                <strong>500 successful interaction seeds per task</strong>
+                become <strong>1,000 training trajectories per task</strong>
+                through scene recomposition. Each trajectory includes three
+                camera views, robot states, and actions.
               </p>
             </article>
           </div>
           <h3>SplatWorlds-Benchmark</h3>
           <p>
-            Four unseen environment sources test generalization beyond the
-            training distribution. Training and evaluation share neither 3D
-            scenes nor workspaces.
+            A policy trained on generated workspaces is evaluated in four unseen
+            scene sources, from held-out generated scenes to real-scene
+            reconstructions. None of the evaluation scenes or workspaces appear
+            in training.
           </p>
           <div class="benchmark-source-grid">
             <article class="benchmark-source" data-source="splatworlds">
@@ -530,6 +533,11 @@
 
         <section id="scaling" class="research-section">
           <h2 data-index="04">Environment Diversity Scaling</h2>
+          <p class="section-lead">
+            With the number of training trajectories fixed, adding more
+            environments improves π<sub>0.5</sub> steadily; ACT performs best
+            with a smaller set of environments.
+          </p>
           <figure
             class="research-figure scaling-figure"
             id="scaling-figure"
@@ -619,18 +627,18 @@
             <article>
               <h3>π<sub>0.5</sub>: 82.7% at 1,000 environments</h3>
               <p>
-                At the same trajectory budget, success rises from 38.3% with one
-                environment to 82.7% with 1,000. The 1,000-environment setting
-                exceeds RoboSplat by 9.7 percentage points.
+                With 1,000 trajectories per task, increasing environment count
+                from one to 1,000 raises success from 38.3% to 82.7% on
+                SplatWorlds-unseen. At 1,000 environments, it exceeds RoboSplat
+                by 9.7 percentage points.
               </p>
             </article>
             <article>
               <h3>ACT: 69.3% at 100 environments</h3>
               <p>
-                Success peaks at 69.3% with 100 environments and reaches 56.3%
-                with 1,000. Spreading a fixed trajectory budget across more
-                environments also reduces the examples available per
-                environment.
+                ACT reaches 69.3% at 100 environments, then 56.3% at 1,000. With
+                a fixed trajectory budget, more environments leave fewer
+                examples in each one; the best balance depends on the policy.
               </p>
             </article>
           </div>
@@ -639,13 +647,15 @@
         <section id="results" class="research-section">
           <h2 data-index="05">Cross-Source Generalization</h2>
           <p class="section-lead">
-            π<sub>0.5</sub> reaches 82.7% mean success, compared with 72.4% for
-            the best RoboSplat setting.
+            Across four unseen scene sources, π<sub>0.5</sub> trained on
+            SplatWorlds reaches 82.7% mean success; the best RoboSplat setting
+            reaches 72.4%.
           </p>
           <p>
-            The tables compare ACT and π<sub>0.5</sub> on
-            <a href="#dataset">SplatWorlds-Benchmark</a>. Success is averaged
-            equally across the three tasks and four environment sources.
+            The <a href="#dataset">SplatWorlds-Benchmark</a> tests held-out
+            SplatWorlds, Marble, InteriorGS, and Real2Sim environments. The
+            table compares ACT and π<sub>0.5</sub> across three tasks, giving
+            each task and source equal weight in the average.
           </p>
           <h3>Cross-source benchmark</h3>
           <div class="result-toolbar">
@@ -707,9 +717,9 @@
           </p>
           <h3>Comparison with a 2D world model</h3>
           <p>
-            With 50 training trajectories per task, SplatWorlds + Difix achieves
-            55.8% mean success across the four sources, compared with 49.1% for
-            Cosmos 3.
+            At a matched budget of 50 training trajectories per task,
+            SplatWorlds + Difix reaches 55.8% mean success across the four
+            sources. Cosmos 3 reaches 49.1% under the same evaluation.
           </p>
           <div
             class="table-scroll"
@@ -752,9 +762,9 @@
           </p>
           <h3>Rollouts in unseen environments</h3>
           <p>
-            A π<sub>0.5</sub> policy trained on SplatWorlds data is evaluated
-            across the four benchmark sources. Each video combines the head
-            camera and two wrist cameras.
+            Watch π<sub>0.5</sub> rollouts across the four benchmark sources.
+            Each video shows the head camera together with both wrist cameras
+            during one task.
           </p>
           <div id="benchmark-videos" class="benchmark-videos">
             <figure>
@@ -853,15 +863,15 @@
         <section id="unseen-objects" class="research-section">
           <h2 data-index="06">Unseen Object Generalization</h2>
           <p class="section-lead">
-            SplatWorlds-1000 achieves 54.7% success on unseen fruits, compared
-            with 18.8% for RoboSplat-1000.
+            With no retraining for new objects, SplatWorlds-1000 reaches 54.7%
+            success on unseen fruits; RoboSplat-1000 reaches 18.8%.
           </p>
           <p>
-            Without retraining, we evaluate π<sub>0.5</sub> models trained on
-            SplatWorlds-1000 and RoboSplat-1000 on four unseen SAM-3D-Objects
-            fruits using PickPlaceLemon's position ranges. Each method runs 80
-            trials per fruit across four environment sources, for 320 trials in
-            total.
+            We test π<sub>0.5</sub> policies trained on SplatWorlds-1000 and
+            RoboSplat-1000 with four new SAM-3D-Objects fruits: cherry,
+            mangosteen, persimmon, and pitaya. Evaluation uses PickPlaceLemon's
+            object position ranges and runs 80 trials per fruit across four
+            environment sources, for 320 trials per method.
           </p>
           <figure class="research-figure" id="unseen-object-results">
             <div class="bar-chart-card">
@@ -894,13 +904,16 @@
         <section id="efficiency" class="research-section">
           <h2 data-index="07">Data Generation Efficiency</h2>
           <p class="section-lead">
-            6.0 seconds per additional offline training sample.
+            Once scenes and interaction seeds exist, offline recomposition has
+            an average throughput cost of 6.0 seconds per training sample.
           </p>
           <p>
-            Once scenes and interaction seeds are available, new samples require
-            scene alignment, background rendering, and foreground compositing.
-            Cosmos 3 takes 6,645.6 seconds per sample. The table reports
-            throughput-based wall-clock costs under the listed configurations.
+            Each additional sample needs scene alignment, background rendering,
+            and foreground compositing. Under the listed hardware
+            configurations, Cosmos 3 video generation takes 6,645.6 seconds per
+            sample, making offline recomposition 1,107.6× faster at the margin.
+            Scene generation and online seed collection are separate setup costs
+            in the table.
           </p>
           <div
             class="table-scroll"
@@ -965,14 +978,14 @@
         <section id="real-world" class="research-section">
           <h2 data-index="08">Real-World Experiments</h2>
           <p class="section-lead">
-            Combining real and synthetic data raises success from 72.2% to
-            91.1%.
+            Adding SplatWorlds data to real demonstrations raises real-robot
+            success from 72.2% to 91.1%.
           </p>
           <p>
-            Real-robot evaluation uses an AgileX Cobot Magic dual-arm robot in
-            three unseen environments. The mixed π<sub>0.5</sub> policy uses 50
-            real and 900 SplatWorlds trajectories per task; the real-only
-            baseline uses 50 real trajectories per task.
+            An AgileX Cobot Magic dual-arm robot performs three tasks in three
+            unseen real environments. The mixed π<sub>0.5</sub> policy trains on
+            50 real and 900 SplatWorlds trajectories per task; the real-only
+            policy trains on the same 50 real trajectories per task.
           </p>
           <figure class="research-figure" id="real-world-results">
             <div class="bar-chart-card">
