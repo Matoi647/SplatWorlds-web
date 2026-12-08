@@ -294,8 +294,7 @@
           <h2 data-index="02">Method Overview</h2>
           <p class="section-lead">
             SplatWorlds changes the environment while preserving the interaction
-            and its labels. It reuses physics-grounded robot–object motion while
-            changing the 3D scene seen by each camera.
+            and its labels.
           </p>
           <div class="method-steps">
             <article>
@@ -542,9 +541,7 @@
           <h2 data-index="04">Environment Diversity Scaling</h2>
           <p class="section-lead">
             Environment diversity improves generalization, but the best balance
-            depends on the policy. With the number of training trajectories
-            fixed, adding more environments improves π<sub>0.5</sub> steadily;
-            ACT performs best with a smaller set of environments.
+            depends on the policy.
           </p>
           <figure
             class="research-figure scaling-figure"
@@ -633,7 +630,7 @@
           </figure>
           <div class="finding-grid">
             <article>
-              <h3>π<sub>0.5</sub>: 82.7% at 1,000 environments</h3>
+              <h3>Broader environments improve the pretrained policy</h3>
               <p>
                 The pretrained policy benefits from greater environment
                 diversity under a fixed trajectory budget. With 1,000
@@ -644,7 +641,7 @@
               </p>
             </article>
             <article>
-              <h3>ACT: 69.3% at 100 environments</h3>
+              <h3>ACT peaks at moderate environment diversity</h3>
               <p>
                 ACT benefits from environment diversity up to a point, then
                 performance declines. ACT reaches 69.3% at 100 environments,
@@ -660,15 +657,15 @@
           <h2 data-index="05">Cross-Source Generalization</h2>
           <p class="section-lead">
             SplatWorlds improves average success across unseen scene sources
-            compared with appearance randomization. Trained on SplatWorlds,
-            π<sub>0.5</sub> reaches 82.7% mean success across four sources; the
-            best RoboSplat setting reaches 72.4%.
+            compared with appearance randomization.
           </p>
           <p>
             The advantage holds when tasks and scene sources receive equal
             weight. The <a href="#dataset">SplatWorlds-Benchmark</a> tests
             held-out SplatWorlds, Marble, InteriorGS, and Real2Sim environments.
             The table compares ACT and π<sub>0.5</sub> across three tasks.
+            Trained on SplatWorlds, π<sub>0.5</sub> reaches 82.7% mean success
+            across four sources; the best RoboSplat setting reaches 72.4%.
           </p>
           <h3>Cross-source benchmark</h3>
           <div class="result-toolbar">
@@ -881,8 +878,7 @@
           <h2 data-index="06">Unseen Object Generalization</h2>
           <p class="section-lead">
             Without retraining, SplatWorlds-trained policies generalize better
-            to unseen fruits. SplatWorlds-1000 reaches 54.7% success on unseen
-            fruits; RoboSplat-1000 reaches 18.8%.
+            to unseen fruits.
           </p>
           <p>
             The gains extend to new objects within the same manipulation task.
@@ -890,7 +886,8 @@
             RoboSplat-1000 with four new SAM-3D-Objects fruits: cherry,
             mangosteen, persimmon, and pitaya. Evaluation uses PickPlaceLemon's
             position ranges and runs 80 trials per fruit across four environment
-            sources, for 320 trials per method.
+            sources, for 320 trials per method. SplatWorlds-1000 reaches 54.7%
+            success on unseen fruits; RoboSplat-1000 reaches 18.8%.
           </p>
           <figure class="research-figure" id="unseen-object-results">
             <div class="bar-chart-card">
@@ -924,18 +921,18 @@
           <h2 data-index="07">Data Generation Efficiency</h2>
           <p class="section-lead">
             Reusing scenes and interactions makes additional training samples
-            inexpensive to generate. Once scenes and interaction seeds exist,
-            offline recomposition has an average throughput cost of 6.0 seconds
-            per training sample.
+            inexpensive to generate.
           </p>
           <p>
             Offline recomposition has a lower marginal cost than video
-            generation. Each additional sample needs scene alignment, background
-            rendering, and foreground compositing. Under the listed hardware
-            configurations, Cosmos 3 video generation takes 6,645.6 seconds per
-            sample, making offline recomposition 1,107.6× faster at the margin.
-            Scene generation and online seed collection are separate setup costs
-            in the table.
+            generation. Once scenes and interaction seeds exist, offline
+            recomposition has an average throughput cost of 6.0 seconds per
+            training sample. Each additional sample needs scene alignment,
+            background rendering, and foreground compositing. Under the listed
+            hardware configurations, Cosmos 3 video generation takes 6,645.6
+            seconds per sample, making offline recomposition 1,107.6× faster at
+            the margin. Scene generation and online seed collection are separate
+            setup costs in the table.
           </p>
           <div
             class="table-scroll"
@@ -1001,7 +998,7 @@
           <h2 data-index="08">Real-World Experiments</h2>
           <p class="section-lead">
             Adding SplatWorlds data to real demonstrations improves real-robot
-            generalization. Success rises from 72.2% to 91.1%.
+            generalization.
           </p>
           <p>
             Synthetic trajectories complement a limited set of real
@@ -1009,7 +1006,7 @@
             tasks in three unseen real environments. The mixed π<sub>0.5</sub>
             policy trains on 50 real and 900 SplatWorlds trajectories per task;
             the real-only policy trains on the same 50 real trajectories per
-            task.
+            task. Success rises from 72.2% to 91.1%.
           </p>
           <figure class="research-figure" id="real-world-results">
             <div class="bar-chart-card">
