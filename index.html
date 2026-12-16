@@ -28,6 +28,14 @@
         font-size: 14.5px;
         line-height: 1.8;
       }
+      .scaling-findings {
+        margin-top: 20px;
+        padding-left: 1.25em;
+        list-style: disc;
+      }
+      .scaling-findings li::marker {
+        color: var(--accent);
+      }
       @media (max-width: 760px) {
         .paper-summary {
           font-size: 14px;
@@ -571,9 +579,8 @@
         <section id="scaling" class="research-section">
           <h2 data-index="04">Scaling Environment Diversity</h2>
           <p class="section-lead">
-            With <strong>1,000 trajectories per task</strong>, π<sub>0.5</sub>
-            improves as the number of training environments grows from 1 to
-            1,000. ACT peaks at 100 environments.
+            Environment diversity improves generalization, but the best balance
+            between diversity and examples per environment depends on the policy.
           </p>
           <figure
             class="research-figure scaling-figure"
@@ -653,30 +660,29 @@
               ></div>
             </div>
             <figcaption>
-              Figure 4 · Success on SplatWorlds-unseen (Tables 2 and 3).
+              Figure 4 · Success on SplatWorlds-unseen with a fixed budget of
+              1,000 training trajectories per task (Tables 2 and 3).
               The horizontal axis uses a log scale. Error bars show 95%
               scene-bootstrap confidence intervals.
             </figcaption>
           </figure>
-          <div class="finding-grid">
-            <article>
-              <h3>More environments help π<sub>0.5</sub></h3>
+          <ul class="scaling-findings">
+            <li>
               <p>
-                Success rises from <strong>38.3% to 82.7%</strong> as the
-                environment count grows from 1 to 1,000. At 1,000, SplatWorlds
-                leads RoboSplat by 9.7 percentage points.
+                <strong>π<sub>0.5</sub></strong> improves from
+                <strong>38.3% to 82.7%</strong> success as training environments
+                increase from 1 to 1,000, beating RoboSplat by 9.7 percentage
+                points at 1,000.
               </p>
-            </article>
-            <article>
-              <h3>ACT peaks at 100 environments</h3>
+            </li>
+            <li>
               <p>
-                Success climbs from 0.7% with one training environment to
-                <strong>69.3% with 100</strong>, then falls to 56.3% with 1,000.
-                A fixed budget leaves fewer examples per environment as
-                diversity increases.
+                <strong>ACT</strong> rises from 0.7% success with one environment
+                to a peak of <strong>69.3% with 100</strong>, then drops to
+                56.3% with 1,000.
               </p>
-            </article>
-          </div>
+            </li>
+          </ul>
         </section>
 
         <section id="results" class="research-section">
