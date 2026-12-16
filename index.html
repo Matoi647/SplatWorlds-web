@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#090d11" />
     <meta
       name="description"
-      content="SplatWorlds decouples static 3D Gaussian Splatting environments from physics-grounded robot interactions to scale visual environment diversity at low cost. Explore the interactive 3D demo, method, benchmark, and real-robot results. AAAI 2027."
+      content="SplatWorlds reuses simulated robot trajectories across diverse 3D workspaces. Explore the interactive demo and see how environment diversity affects real-robot manipulation."
     />
     <title>SplatWorlds · Scaling Visual Environment Diversity</title>
     <link rel="icon" type="image/svg+xml" href="./assets/app/favicon-YnVSlH1L.svg" />
@@ -54,9 +54,9 @@
           <a href="#demo">Interactive Demo</a>
           <a href="#method">Method Overview</a>
           <a href="#dataset">Datasets &amp; Benchmark</a>
-          <a href="#scaling">Environment Diversity Scaling</a>
+          <a href="#scaling">Scaling Environment Diversity</a>
           <a href="#results">Cross-Source Generalization</a>
-          <a href="#unseen-objects">Unseen Object Generalization</a>
+          <a href="#unseen-objects">Transfer to Unseen Objects</a>
           <a href="#efficiency">Data Generation Efficiency</a>
           <a href="#real-world">Real-World Experiments</a>
           <a href="#citation">Citation</a>
@@ -72,11 +72,10 @@
             >
           </h1>
           <p class="paper-summary">
-            Increasing trajectory count alone is not enough for unseen-environment
-            generalization. SplatWorlds is a 3D Gaussian Splatting (3DGS) world
-            model data engine that decouples static visual environments from
-            dynamic robot–object interactions—scaling environment diversity,
-            visual realism, and efficiency together.
+            SplatWorlds simulates each robot trajectory once, then renders it
+            in different 3D workspaces. Adding these examples to real
+            demonstrations raised π<sub>0.5</sub>’s success rate from
+            <strong>72.2% to 91.1%</strong> in three unseen real environments.
           </p>
           <p class="paper-authors">
             Wenzhi He<sup>1</sup> <span>·</span> Yang Li<sup>1</sup>
@@ -131,10 +130,8 @@
         <div id="demo" class="section-intro">
           <h2 data-index="01">Interactive Demo</h2>
           <p class="section-note">
-            Inspect the same physics-grounded manipulation trajectory recomposed
-            across 20 3D Gaussian Splatting workspaces from four scene sources.
-            Switch tasks or trajectories above, choose a world below, and drag
-            to orbit the live 3D scene from any viewpoint.
+            Choose a task and trajectory. Switch among 20 workspaces to see the
+            same motion in different surroundings. Drag to rotate the view.
           </p>
         </div>
         <section class="explorer" aria-label="Interactive 3D data explorer">
@@ -328,58 +325,36 @@
         <section id="method" class="research-section">
           <h2 data-index="02">Method Overview</h2>
           <p class="section-lead">
-            SplatWorlds decouples static visual environments from dynamic
-            robot–object interactions, collecting physics-grounded interaction
-            seeds once and reusing them across diverse 3D workspaces.
-          </p>
-          <p>
-            Existing data paradigms struggle to achieve environment diversity,
-            visual realism, scalability, and efficiency simultaneously:
-            real-world collection is costly and confined to a few fixed
-            workspaces; conventional simulation leaves a visual sim-to-real gap;
-            Real2Sim 3DGS relies on manual scene capture while plane-based
-            augmentations can reduce visual realism; and 2D video world models
-            generate each video separately at high cost and may struggle to
-            preserve multi-view consistency. SplatWorlds converts persistent
-            3DGS worlds into
-            reusable manipulation environments and separates Isaac Sim physics
-            from 3DGS rendering.
+            Isaac Sim computes how the robot and objects move. 3D Gaussian
+            Splatting (3DGS) renders what the cameras see. Changing the
+            background leaves the motion and actions intact.
           </p>
           <div class="method-steps">
             <article>
               <span class="step-number">01</span>
-              <h3>Construct environments</h3>
+              <h3>Build workspaces</h3>
               <p>
-                Structured prompts spanning rooms, tables, layouts, and lighting
-                drive Qwen-Image and HY-World 2.0 to generate persistent 3DGS
-                scenes. Point-cloud segmentation (Utonia) and RANSAC localize
-                tabletops, and Qwen3-VL filters candidate working sides for
-                clarity and open manipulation space before aligning each
-                workspace to a canonical robot frame.
+                Qwen-Image and HY-World 2.0 generate scenes with varied layouts
+                and lighting. We detect tabletops, use Qwen3-VL to select clear
+                working areas, and align each workspace to the robot.
               </p>
             </article>
             <article>
               <span class="step-number">02</span>
-              <h3>Collect interactions</h3>
+              <h3>Simulate the motion</h3>
               <p>
-                cuRobo plans and executes manipulation trajectories in Isaac Sim
-                using aligned URDF and mesh geometry, while the 3DGS renderer
-                tracks robot-link and object poses in sync. Each successful
-                rollout saves states, actions, camera parameters, and
-                soft-masked robot–object foregrounds as a reusable interaction
-                seed.
+                cuRobo plans motions in Isaac Sim. For each successful
+                trajectory, we save states, actions, camera poses, and masked
+                images of the robot and objects.
               </p>
             </article>
             <article>
               <span class="step-number">03</span>
-              <h3>Recompose observations</h3>
+              <h3>Render new views</h3>
               <p>
-                Given a saved seed and any aligned 3DGS environment, SplatWorlds
-                re-renders only the static background from the recorded camera
-                poses and composites the foreground on top. All views share one
-                3D scene and preserve the original states, actions, and
-                instruction; optional single-step Difix post-processing repairs
-                rendering artifacts.
+                We render a new background from each recorded camera pose and
+                overlay the saved robot and objects. An optional Difix pass
+                repairs visual artifacts.
               </p>
             </article>
           </div>
@@ -399,11 +374,9 @@
           </figure>
           <h3>Multi-view training data</h3>
           <p>
-            Visual comparison of real robot observations against ray-traced
-            simulation (RoboVerse), image-mapped Gaussian planes (RoboSplat), 2D
-            video transfer (Cosmos 3), and SplatWorlds with and without Difix
-            repair. Because every SplatWorlds camera renders the same 3DGS
-            scene, head and wrist views stay geometrically aligned.
+            Compare the head and wrist views across data sources. SplatWorlds
+            renders all three views from one 3D scene to keep them geometrically
+            consistent.
           </p>
           <figure
             class="research-figure comparison-figure"
@@ -437,40 +410,34 @@
         >
           <h2 id="dataset-title" data-index="03">Datasets &amp; Benchmark</h2>
           <p class="section-lead">
-            SplatWorlds-1K provides a large pool of generated manipulation
-            workspaces for training, while SplatWorlds-Benchmark tests transfer
-            across four unseen scene sources.
+            SplatWorlds-1K provides <strong>1,116 training
+            environments</strong>. The benchmark tests policies in <strong>35
+            unseen environments</strong> from four sources.
           </p>
           <div class="finding-grid">
             <article>
               <h3>SplatWorlds-1K</h3>
               <p>
-                <strong>500 generated scenes</strong> yield
-                <strong>1,116 manipulation environments</strong>. Because a
-                single room often contains multiple tables or usable working
-                sides, each scene–workspace pair is stored as an independent
-                aligned environment for online collection and offline scaling.
+                We generated 500 scenes. A scene can contain several tables or
+                usable working sides. Each scene–workspace pair defines one
+                environment.
               </p>
             </article>
             <article>
               <h3>Interaction data</h3>
               <p>
-                Across HandOverBottle, PickPlaceLemon, and StackCube,
-                <strong>500 physics-grounded seeds per task</strong> expand into
-                <strong>1,000 training trajectories per task</strong> via
-                offline recomposition—each with one head camera, two wrist
-                cameras, robot proprioception, and joint-position actions.
+                For each of three tasks, we turn <strong>500 simulated
+                trajectories</strong> into <strong>1,000 training
+                trajectories</strong>. Each includes three camera views, robot
+                states, and joint actions.
               </p>
             </article>
           </div>
           <h3>SplatWorlds-Benchmark</h3>
           <p>
-            To test whether policies generalize beyond the training generator,
-            SplatWorlds-Benchmark evaluates closed-loop rollouts across four
-            unseen sources: held-out HY-World 2.0 scenes (SplatWorlds-unseen), a
-            separate 3D world model (Marble), an indoor 3DGS dataset
-            (InteriorGS), and real-world reconstructions (Real2Sim). Training
-            and evaluation share neither scenes nor workspaces.
+            We test on held-out HY-World 2.0 scenes (SplatWorlds-unseen), scenes
+            generated by Marble, InteriorGS indoor scenes, and Real2Sim
+            reconstructions. No test scene or workspace appears in training.
           </p>
           <div class="benchmark-source-grid">
             <article class="benchmark-source" data-source="splatworlds">
@@ -595,21 +562,18 @@
             </article>
           </div>
           <p class="figure-note">
-            Each task and source uses 100 closed-loop trials with randomized
-            initial object poses: 10 trials per environment across 10
-            environments for SplatWorlds-unseen, Marble, and InteriorGS, and 20
-            trials per environment across all 5 Real2Sim scenes. Preview tiles
-            show four representative workspaces per source.
+            Each policy runs 100 closed-loop trials per task and source with
+            randomized object poses. We run 10 trials per environment for the
+            first three sources and 20 for Real2Sim.
           </p>
         </section>
 
         <section id="scaling" class="research-section">
-          <h2 data-index="04">Environment Diversity Scaling</h2>
+          <h2 data-index="04">Scaling Environment Diversity</h2>
           <p class="section-lead">
-            Expanding visual environment diversity under a fixed trajectory
-            budget improves generalization for both policies, with a
-            policy-dependent trade-off between diversity and per-environment
-            supervision.
+            With <strong>1,000 trajectories per task</strong>, π<sub>0.5</sub>
+            improves as the number of training environments grows from 1 to
+            1,000. ACT peaks at 100 environments.
           </p>
           <figure
             class="research-figure scaling-figure"
@@ -651,7 +615,7 @@
                 <span class="legend-splat"><i></i>SplatWorlds</span>
                 <span class="legend-robosplat"><i></i>RoboSplat</span>
                 <span class="legend-roboverse"
-                  ><i></i>RoboVerse · 131 environments</span
+                  ><i></i>RoboVerse · 131 materials</span
                 >
               </div>
               <div class="scaling-policy-key">
@@ -689,37 +653,27 @@
               ></div>
             </div>
             <figcaption>
-              Figure 4 · Success on SplatWorlds-unseen at a fixed budget of
-              1,000 training trajectories per task, using data from Tables 2 and
-              3. The horizontal axis is logarithmic. Filled markers indicate
-              π<sub>0.5</sub>; hollow markers indicate ACT. Error bars show 95%
+              Figure 4 · Success on SplatWorlds-unseen (Tables 2 and 3).
+              The horizontal axis uses a log scale. Error bars show 95%
               scene-bootstrap confidence intervals.
             </figcaption>
           </figure>
           <div class="finding-grid">
             <article>
-              <h3>Broader environments consistently improve π<sub>0.5</sub></h3>
+              <h3>More environments help π<sub>0.5</sub></h3>
               <p>
-                Holding the budget fixed at 1,000 trajectories per task,
-                expanding training diversity from 1 to 1,000 environments raises
-                the VLA policy π<sub>0.5</sub> on SplatWorlds-unseen from
-                <strong>38.3% to 82.7%</strong>. SplatWorlds outperforms
-                RoboSplat at every matched environment count from 10 to 1,000,
-                leading by <strong>9.7 percentage points</strong> at 1,000
-                environments.
+                Success rises from <strong>38.3% to 82.7%</strong> as the
+                environment count grows from 1 to 1,000. At 1,000, SplatWorlds
+                leads RoboSplat by 9.7 percentage points.
               </p>
             </article>
             <article>
-              <h3>ACT peaks at moderate environment diversity</h3>
+              <h3>ACT peaks at 100 environments</h3>
               <p>
-                For the visuomotor policy ACT, SplatWorlds improves from
-                <strong>0.7%</strong> (1 environment) to
-                <strong>69.3%</strong> (100 environments)—outperforming
-                RoboSplat by <strong>32.0–52.6 percentage points</strong> across
-                matched counts from 10 to 1,000—before declining to
-                <strong>56.3%</strong> at 1,000 environments, possibly
-                reflecting reduced per-environment data density under the fixed
-                trajectory budget.
+                Success climbs from 0.7% with one training environment to
+                <strong>69.3% with 100</strong>, then falls to 56.3% with 1,000.
+                A fixed budget leaves fewer examples per environment as
+                diversity increases.
               </p>
             </article>
           </div>
@@ -728,25 +682,15 @@
         <section id="results" class="research-section">
           <h2 data-index="05">Cross-Source Generalization</h2>
           <p class="section-lead">
-            Policies trained on generated SplatWorlds workspaces transfer to
-            unseen 3D world models, indoor 3DGS datasets, and real-scene
-            reconstructions.
+            Across all four <a href="#dataset">benchmark sources</a>,
+            π<sub>0.5</sub> trained on 1,000 SplatWorlds environments averages
+            <strong>82.7% success</strong>. The best RoboSplat setting reaches
+            <strong>72.4%</strong>.
           </p>
           <p>
-            Without any target-source training, we evaluate both ACT and
-            π<sub>0.5</sub> on
-            <a href="#dataset">SplatWorlds-Benchmark</a> across SplatWorlds-unseen,
-            Marble, InteriorGS, and Real2Sim. Trained on 1,000 SplatWorlds
-            environments, π<sub>0.5</sub> reaches
-            <strong>82.7%</strong> equal-weight mean success—ahead of the best
-            RoboSplat setting (<strong>72.4%</strong>) and RoboVerse
-            (<strong>46.6%</strong>)—and improves each of the three cross-source
-            targets (Marble, InteriorGS, Real2Sim) by at least
-            <strong>6.7 percentage points</strong> over matched RoboSplat. For
-            ACT, SplatWorlds improves every cross-source target by at least
-            <strong>33.6 percentage points</strong> at matched 100- and
-            500-environment settings, showing generalization beyond the
-            SplatWorlds-1K training distribution.
+            On Marble, InteriorGS, and Real2Sim, both policies outperform
+            RoboSplat at matched environment counts. ACT gains at least 33.6
+            percentage points on each source at both 100 and 500 environments.
           </p>
           <h3>Cross-source benchmark</h3>
           <div class="result-toolbar">
@@ -801,21 +745,16 @@
             </table>
           </div>
           <p class="figure-note">
-            All policies train on 1,000 trajectories per task. Environment
-            counts refer to scene–workspace pairs for SplatWorlds, appearance
+            Each policy trains on 1,000 trajectories per task. Environment
+            counts represent scene–workspace pairs for SplatWorlds, appearance
             configurations for RoboSplat, and tabletop materials for RoboVerse.
-            Brackets report 95% scene-bootstrap confidence intervals.
           </p>
           <h3>Comparison with a 2D world model</h3>
           <p>
-            Given the high per-video cost of 2D world models, we compare
-            SplatWorlds + Difix against Cosmos 3 using 50 matched interaction
-            seeds and 50 environments per task. Across the four benchmark
-            sources, SplatWorlds + Difix raises π<sub>0.5</sub> mean success
-            from <strong>49.1%</strong> to <strong>55.8%</strong> (+6.7
-            points)—leading on SplatWorlds-unseen, Marble, and InteriorGS while
-            matching Cosmos 3 on Real2Sim—at a <strong>19.2×</strong> marginal
-            speedup.
+            With the same 50 seeds and 50 environments per task, π<sub>0.5</sub>
+            averages <strong>55.8% success</strong> with SplatWorlds + Difix
+            versus <strong>49.1%</strong> with Cosmos 3. Generating each
+            additional sample is <strong>32.5× faster</strong> on H20.
           </p>
           <div
             class="table-scroll"
@@ -854,14 +793,13 @@
             </table>
           </div>
           <p class="figure-note">
-            Equal-weight averages across three tasks (100 trials per task and
-            source); brackets show 95% scene-bootstrap confidence intervals.
+            Each source averages three tasks with 100 trials per task. Brackets
+            show 95% scene-bootstrap confidence intervals.
           </p>
           <h3>Rollouts in unseen environments</h3>
           <p>
-            Closed-loop π<sub>0.5</sub> rollouts in unseen workspaces from each
-            benchmark source. Each strip displays the head camera alongside both
-            wrist cameras rendered from the aligned 3DGS scene.
+            Watch closed-loop π<sub>0.5</sub> rollouts from the head and wrist
+            cameras in simulation.
           </p>
           <div id="benchmark-videos" class="benchmark-videos">
             <figure>
@@ -958,21 +896,16 @@
         </section>
 
         <section id="unseen-objects" class="research-section">
-          <h2 data-index="06">Unseen Object Generalization</h2>
+          <h2 data-index="06">Transfer to Unseen Objects</h2>
           <p class="section-lead">
-            Training with diverse visual environments may also benefit
-            generalization to unseen objects without retraining.
+            When we replace the lemon with four unfamiliar fruits,
+            π<sub>0.5</sub> averages <strong>54.7% success</strong> with
+            SplatWorlds training and <strong>18.8%</strong> with RoboSplat.
           </p>
           <p>
-            Without retraining, we evaluate the π<sub>0.5</sub> policies trained
-            on SplatWorlds-1000 and RoboSplat-1000 on four unseen SAM-3D-Objects
-            fruits—cherry, mangosteen, persimmon, and pitaya—using
-            PickPlaceLemon's initial position ranges across all four benchmark
-            sources (80 trials per fruit, 320 trials per method; supplementary
-            evaluation). SplatWorlds-1000 reaches <strong>54.7%</strong> average
-            success versus <strong>18.8%</strong> for RoboSplat-1000 (+35.9
-            percentage points), suggesting that training with diverse visual
-            environments may also aid unseen-object generalization.
+            Both policies trained on 1,000 environments. We test them without
+            retraining across all four sources, using the same starting position
+            ranges as PickPlaceLemon.
           </p>
           <figure class="research-figure" id="unseen-object-results">
             <div class="bar-chart-card">
@@ -1005,23 +938,16 @@
         <section id="efficiency" class="research-section">
           <h2 data-index="07">Data Generation Efficiency</h2>
           <p class="section-lead">
-            Decoupling scene generation and physics simulation from rendering
-            turns each additional training sample into a lightweight compositing
-            step.
+            Once scenes and trajectories are available, offline recomposition
+            takes <strong>3.2 seconds per sample</strong> on one H20. That’s
+            <strong>2,076.8× faster</strong> than Cosmos 3 on the same GPU. With
+            Difix repair, the speedup is <strong>32.5×</strong>.
           </p>
           <p>
-            Once persistent 3DGS scenes and online interaction seeds exist,
-            offline recomposition performs only scene alignment, background
-            rendering, and foreground compositing—averaging
-            <strong>6.0 s/sample</strong> on one RTX 3090 under the listed
-            configurations, a <strong>1,107.6×</strong> marginal speedup over
-            Cosmos 3 (<strong>6,645.6 s/sample</strong> on one H20). Adding
-            optional Difix repair costs <strong>345.6 s/sample</strong> while
-            retaining a <strong>19.2×</strong> marginal speedup. Amortizing
-            one-time scene and seed costs across 500 scenes, 1,500 seeds, and
-            3,000 offline samples yields a <strong>6.3×</strong> end-to-end
-            speedup (1,057.6 vs. 6,668.0 s/sample), approaching 6.0 s/sample as
-            more trajectories are generated.
+            Including scene generation and trajectory collection, SplatWorlds is
+            <strong>6.3× faster end to end</strong> without Difix (1,054.8 vs.
+            6,690.4 seconds per sample). This estimate spreads the cost of 500
+            scenes and 1,500 interaction seeds over 3,000 samples.
           </p>
           <div
             class="table-scroll"
@@ -1066,16 +992,28 @@
                   <td>44.8 s</td>
                   <td>Per interaction seed</td>
                 </tr>
-                <tr class="our-result best-result">
+                <tr class="our-result">
                   <th scope="row">SplatWorlds offline</th>
                   <td>1 × RTX 3090 · 8 processes</td>
                   <td>6.0 s</td>
+                  <td>Per recomposed sample</td>
+                </tr>
+                <tr class="our-result best-result">
+                  <th scope="row">SplatWorlds offline</th>
+                  <td>1 × H20 · 8 processes</td>
+                  <td>3.2 s</td>
                   <td>Per recomposed sample</td>
                 </tr>
                 <tr class="our-result">
                   <th scope="row">SplatWorlds + Difix</th>
                   <td>1 × RTX 3090</td>
                   <td>345.6 s</td>
+                  <td>Per repaired sample</td>
+                </tr>
+                <tr class="our-result">
+                  <th scope="row">SplatWorlds + Difix</th>
+                  <td>1 × H20</td>
+                  <td>204.6 s</td>
                   <td>Per repaired sample</td>
                 </tr>
               </tbody>
@@ -1086,26 +1024,15 @@
         <section id="real-world" class="research-section">
           <h2 data-index="08">Real-World Experiments</h2>
           <p class="section-lead">
-            Combining SplatWorlds data with limited real demonstrations improves
-            real-robot generalization in unseen environments, complementing
-            rather than replacing real data.
+            Adding 900 SplatWorlds trajectories to 50 real demonstrations per
+            task raised π<sub>0.5</sub>’s success rate from <strong>72.2% to
+            91.1%</strong> across three unseen real environments.
           </p>
           <p>
-            We test π<sub>0.5</sub> on an AgileX Cobot Magic dual-arm robot
-            across three unseen real environments (10 rollouts per environment
-            and task, 30 per task). Mixing 50 real demonstrations with 900
-            SplatWorlds trajectories per task (1:9 sampling ratio) lifts average
-            success from <strong>72.2%</strong> (mean score
-            <strong>2.21</strong>) to <strong>91.1%</strong>
-            (<strong>2.74</strong>), outperforming Real + RoboSplat
-            (<strong>77.8%</strong> / <strong>2.42</strong>). Synthetic-only
-            zero-shot transfer remains limited (<strong>18.9%</strong> /
-            <strong>1.23</strong> vs. <strong>12.2%</strong> /
-            <strong>1.00</strong> for RoboSplat, with <strong>56.7%</strong> on
-            PickPlaceLemon and 0% on HandOverBottle and StackCube)—likely
-            reflecting the physics sim-to-real gap, where vertical grasp offsets
-            can trigger inter-arm self-collision in handover and release-height
-            errors can cause premature drops in stacking.
+            We tested an AgileX Cobot Magic dual-arm robot. Mixing real and
+            RoboSplat data achieved 77.8% success. With SplatWorlds data alone,
+            success reached just <strong>18.9%</strong> overall, with no
+            successful handovers or cube stacks.
           </p>
           <figure class="research-figure" id="real-world-results">
             <div class="bar-chart-card">
@@ -1157,16 +1084,14 @@
             </div>
           </figure>
           <p class="figure-note">
-            Table 6 · 10 trials per task in each of three unseen real
-            environments. Scores distinguish recovery from first-attempt
-            execution: 3 = first-attempt success, 2 = success after retry, 1 =
-            partial completion, 0 = failure; scores of 2 or 3 count as success.
+            Table 6 · We ran 10 trials per task in each environment.
+            First-attempt success scores 3, success after a retry 2, partial
+            completion 1, and failure 0. Scores of 2 or 3 count as success.
           </p>
           <h3>Rollouts on the real robot</h3>
           <p>
-            Real-robot footage—not renders—of the Real + SplatWorlds
-            π<sub>0.5</sub> policy executing all three tasks in unseen physical
-            environments, showing the head view alongside both wrist cameras.
+            The head and wrist cameras show the policy trained on real and
+            SplatWorlds data performing all three tasks on the robot.
           </p>
           <div class="real-videos">
             <figure>
