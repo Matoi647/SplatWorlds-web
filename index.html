@@ -601,9 +601,9 @@
         <section id="scaling" class="research-section">
           <h2 data-index="04">Scaling Environment Diversity</h2>
           <p class="section-lead">
-            Increasing visual environment diversity improves generalization,
-            while the optimal number of training environments depends on the
-            policy.
+            Increasing visual environment diversity improves generalization to
+            unseen environments, while the trade-off between environment
+            diversity and per-environment supervision is policy-dependent.
           </p>
           <figure
             class="research-figure scaling-figure"
@@ -691,16 +691,16 @@
             </li>
             <li>
               <p>
-                <strong>π<sub>0.5</sub></strong> shows steady gains in
-                generalization as the number of training environments grows.
+                <strong>π<sub>0.5</sub></strong> continues to improve as the
+                number of training environments increases under a fixed
+                trajectory budget.
               </p>
             </li>
             <li>
               <p>
-                <strong>ACT</strong> peaks at moderate environment diversity.
-                Under a fixed trajectory budget, this suggests a
-                trade-off between environment diversity and per-environment
-                supervision.
+                <strong>ACT</strong> peaks at 100 environments and declines
+                thereafter, possibly reflecting reduced per-environment data
+                density.
               </p>
             </li>
           </ul>
