@@ -332,29 +332,30 @@
           <div class="method-steps">
             <article>
               <span class="step-number">01</span>
-              <h3>Construct 3DGS environments</h3>
+              <h3>Diverse Environment Construction</h3>
               <p>
-                Qwen-Image and HY-World 2.0 generate scenes with varied layouts
-                and lighting. We detect tabletops, use Qwen3-VL to select clear
-                working areas, and align each workspace to the robot.
+                We generate diverse 3DGS scenes and detect tabletops. Qwen3-VL
+                selects suitable workspaces, which we align to a common robot
+                frame to build a pool of reusable manipulation environments.
               </p>
             </article>
             <article>
               <span class="step-number">02</span>
-              <h3>Collect interaction seeds</h3>
+              <h3>Online Data Collection</h3>
               <p>
-                cuRobo plans motions in Isaac Sim. For each successful trajectory,
-                we save states, actions, camera parameters, and masked
-                robot–object foregrounds as a reusable interaction seed.
+                We execute trajectories planned by cuRobo in Isaac Sim and
+                render synchronized multi-view observations with 3DGS. Each
+                successful trajectory becomes a reusable interaction seed.
               </p>
             </article>
             <article>
               <span class="step-number">03</span>
-              <h3>Recompose environments offline</h3>
+              <h3>Offline Environment Scaling</h3>
               <p>
-                We re-render the background from each recorded camera pose and
-                composite the saved robot–object foreground onto it. Optional
-                Difix repair reduces rendering artifacts.
+                For each new environment, we render the background from the
+                recorded camera poses and composite the saved robot–object
+                foreground onto it. States and actions stay unchanged, and we
+                never rerun the physics simulation.
               </p>
             </article>
           </div>
