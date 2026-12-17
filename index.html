@@ -30,6 +30,44 @@
       .research-points li::marker {
         color: var(--accent);
       }
+      .benchmark-videos figcaption, .rollout-controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .benchmark-videos figcaption {
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      .benchmark-videos .source-label {
+        display: block;
+        font-size: 14px;
+      }
+      .rollout-page {
+        font-family: var(--mono);
+        white-space: nowrap;
+      }
+      .rollout-controls button {
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        color: var(--text);
+        border: 1px solid var(--line-strong);
+        background: #ffffff08;
+        border-radius: 50%;
+        cursor: pointer;
+      }
+      .rollout-controls button:is(:hover, :focus-visible) {
+        color: var(--accent);
+        border-color: currentColor;
+      }
+      .rollout-controls svg {
+        width: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+      }
     </style>
   </head>
   <body>
@@ -724,98 +762,68 @@
             Watch closed-loop π<sub>0.5</sub> rollouts from the head and wrist
             cameras in simulation.
           </p>
-          <div id="benchmark-videos" class="benchmark-videos">
+          <div id="benchmark-videos" class="benchmark-videos"></div>
+          <template id="rollout-player">
             <figure>
-              <video
-                width="1440"
-                height="360"
-                controls
-                playsinline
-                muted
-                preload="none"
-                poster="./assets/paper/videos/benchmark-hyworld.webp"
-                aria-label="HandOverBottle rollout in SplatWorlds-unseen"
-              >
-                <source
-                  src="./assets/paper/videos/benchmark-hyworld.mp4"
-                  type="video/mp4"
-                />
-              </video>
+              <video width="1920" height="480" controls playsinline muted preload="none"></video>
               <figcaption>
-                <span class="source-label" data-source="splatworlds"
-                  >SplatWorlds-unseen</span
-                >
-                · HandOverBottle
+                <div aria-live="polite" aria-atomic="true">
+                  <strong class="source-label"></strong>
+                  <span class="rollout-task"></span>
+                </div>
+                <div class="rollout-controls">
+                  <button type="button" data-step="-1" aria-label="Previous rollout">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+                  </button>
+                  <span class="rollout-page"></span>
+                  <button type="button" data-step="1" aria-label="Next rollout">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                  </button>
+                </div>
               </figcaption>
             </figure>
-            <figure>
-              <video
-                width="1440"
-                height="360"
-                controls
-                playsinline
-                muted
-                preload="none"
-                poster="./assets/paper/videos/benchmark-marble.webp"
-                aria-label="HandOverBottle rollout in Marble"
-              >
-                <source
-                  src="./assets/paper/videos/benchmark-marble.mp4"
-                  type="video/mp4"
-                />
-              </video>
-              <figcaption>
-                <span class="source-label" data-source="marble">Marble</span> ·
-                HandOverBottle
-              </figcaption>
-            </figure>
-            <figure>
-              <video
-                width="1440"
-                height="360"
-                controls
-                playsinline
-                muted
-                preload="none"
-                poster="./assets/paper/videos/benchmark-interiorgs.webp"
-                aria-label="PickPlaceLemon rollout in InteriorGS"
-              >
-                <source
-                  src="./assets/paper/videos/benchmark-interiorgs.mp4"
-                  type="video/mp4"
-                />
-              </video>
-              <figcaption>
-                <span class="source-label" data-source="interiorgs"
-                  >InteriorGS</span
-                >
-                · PickPlaceLemon
-              </figcaption>
-            </figure>
-            <figure>
-              <video
-                width="1440"
-                height="360"
-                controls
-                playsinline
-                muted
-                preload="none"
-                poster="./assets/paper/videos/benchmark-real2sim.webp"
-                aria-label="StackCube rollout in Real2Sim"
-              >
-                <source
-                  src="./assets/paper/videos/benchmark-real2sim.mp4"
-                  type="video/mp4"
-                />
-              </video>
-              <figcaption>
-                <span class="source-label" data-source="real2sim"
-                  >Real2Sim</span
-                >
-                · StackCube
-              </figcaption>
-            </figure>
-          </div>
+          </template>
+          <script type="module">
+            const tasks = [
+              ["handover", "HandOverBottle"],
+              ["stack", "StackCube"],
+              ["lemon", "PickPlaceLemon"],
+            ];
+            const sources = [
+              ["hyworld", "SplatWorlds-unseen"],
+              ["marble", "Marble"],
+              ["interiorgs", "InteriorGS"],
+              ["real2sim", "Real2Sim"],
+            ];
+            const template = document.getElementById("rollout-player");
+            for (const [id, name] of sources) {
+              const player = template.content.firstElementChild.cloneNode(true);
+              const video = player.querySelector("video");
+              const label = player.querySelector(".source-label");
+              label.dataset.source = id === "hyworld" ? "splatworlds" : id;
+              label.textContent = name;
+              let page = 0;
+
+              function showRollout(step) {
+                page = (page + step + tasks.length) % tasks.length;
+                const [slug, task] = tasks[page];
+                const path = `./assets/paper/videos/benchmark-${id}-${slug}`;
+                video.pause();
+                video.poster = path + ".webp";
+                video.src = path + ".mp4";
+                video.setAttribute("aria-label", `${task} rollout in ${name}`);
+                player.querySelector(".rollout-task").textContent = task;
+                player.querySelector(".rollout-page").textContent = `${page + 1} / ${tasks.length}`;
+              }
+
+              for (const button of player.querySelectorAll("button")) {
+                button.setAttribute("aria-label", `${button.ariaLabel} in ${name}`);
+                button.addEventListener("click", () => showRollout(Number(button.dataset.step)));
+              }
+              showRollout(0);
+              document.getElementById("benchmark-videos").append(player);
+            }
+          </script>
           <h3>Comparison with a 2D world model</h3>
           <p>
             With the same interaction seeds and environments, SplatWorlds +
