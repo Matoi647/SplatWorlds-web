@@ -404,9 +404,13 @@
           <p class="section-lead">
             To scale visual environment diversity in robot data, we
             built <strong>SplatWorlds-1K</strong> with 1,116 manipulation
-            environments. To evaluate policy generalization across environment
-            sources, we built <strong>SplatWorlds-Benchmark</strong> and tested
-            policies in 35 unseen environments from four sources.
+            environments. To evaluate cross-source generalization, we built
+            <strong>SplatWorlds-Benchmark</strong> with unseen environments
+            from four sources:
+            <a href="#demo-hyworld">SplatWorlds-unseen</a>,
+            <a href="#demo-marble">Marble</a>,
+            <a href="#demo-interiorgs">InteriorGS</a>, and
+            <a href="#demo-real2sim">Real2Sim</a>.
           </p>
           <div class="finding-grid">
             <article>
@@ -1176,5 +1180,37 @@
         </div>
       </div>
     </dialog>
+    <script type="module">
+      const worlds = document.getElementById("worlds");
+      const demo = document.getElementById("demo");
+
+      function openDemoSource() {
+        const source = location.hash.match(/^#demo-([a-z0-9]+)$/)?.[1];
+        if (!source) return;
+        const card = worlds.querySelector(
+          `.world-family[data-source="${source}"] .world-card`
+        );
+        if (!card) return;
+        card.click();
+        demo.scrollIntoView();
+      }
+
+      // The viewer builds the scene groups after loading its manifest.
+      if (worlds.querySelector(".world-card")) {
+        openDemoSource();
+      } else {
+        const observer = new MutationObserver(() => {
+          observer.disconnect();
+          openDemoSource();
+        });
+        observer.observe(worlds, { childList: true });
+      }
+      window.addEventListener("hashchange", openDemoSource);
+      document.querySelectorAll('#dataset a[href^="#demo-"]').forEach(link => {
+        link.addEventListener("click", () => {
+          if (link.hash === location.hash) openDemoSource();
+        });
+      });
+    </script>
   </body>
 </html>
