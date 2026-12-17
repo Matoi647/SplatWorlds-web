@@ -13,6 +13,15 @@
     <script type="module" crossorigin src="./assets/app/index-Bpxf0-aT.js?v=2"></script>
     <link rel="stylesheet" crossorigin href="./assets/app/index-I4O8zx36.css">
     <style>
+      .dataset-scenes > a {
+        padding: 0;
+        background: transparent;
+      }
+      .dataset-scenes img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
       #cosmos-results .confidence-interval {
         display: none;
       }
@@ -402,37 +411,34 @@
           aria-labelledby="dataset-title"
         >
           <h2 id="dataset-title" data-index="03">Datasets &amp; Benchmark</h2>
-          <p class="section-lead">
-            To scale visual environment diversity in robot data, we
-            built <strong>SplatWorlds-1K</strong> with 1,116 manipulation
-            environments. To evaluate cross-source generalization, we built
-            <strong>SplatWorlds-Benchmark</strong> with unseen environments
-            from four sources:
+          <h3>SplatWorlds-1K</h3>
+          <p>
+            To scale visual environment diversity in robot data, we built
+            SplatWorlds-1K with <strong>1,116 manipulation environments</strong>.
+          </p>
+          <figure class="research-figure paper-figure dataset-scenes">
+            <a href="./assets/paper/figures/splatworlds-1k.webp"
+               target="_blank" rel="noreferrer"
+               aria-label="Enlarge SplatWorlds-1K scenes">
+              <img
+                src="./assets/paper/figures/splatworlds-1k.webp"
+                width="2512"
+                height="1456"
+                loading="lazy"
+                decoding="async"
+                alt="Nine generated 3DGS scenes used to construct SplatWorlds-1K, showing different rooms, tables, layouts, and lighting."
+              />
+            </a>
+          </figure>
+          <h3>SplatWorlds-Benchmark</h3>
+          <p>
+            To evaluate cross-source generalization, we built
+            SplatWorlds-Benchmark with unseen environments from four sources:
             <a href="#demo-hyworld">SplatWorlds-unseen</a>,
             <a href="#demo-marble">Marble</a>,
             <a href="#demo-interiorgs">InteriorGS</a>, and
             <a href="#demo-real2sim">Real2Sim</a>.
           </p>
-          <div class="finding-grid">
-            <article>
-              <h3>SplatWorlds-1K</h3>
-              <p>
-                We generated 500 scenes. A scene can contain several tables or
-                usable working sides. Each scene–workspace pair defines one
-                environment.
-              </p>
-            </article>
-            <article>
-              <h3>Interaction data</h3>
-              <p>
-                For each of three tasks, offline recomposition expands
-                <strong>500 interaction seeds</strong> into <strong>1,000
-                training trajectories</strong> with three camera views, robot
-                proprioception, and joint-position actions.
-              </p>
-            </article>
-          </div>
-          <h3>SplatWorlds-Benchmark</h3>
           <div class="benchmark-source-grid">
             <article class="benchmark-source" data-source="splatworlds">
               <a
