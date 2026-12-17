@@ -803,25 +803,56 @@
               label.dataset.source = id === "hyworld" ? "splatworlds" : id;
               label.textContent = name;
               let page = 0;
+              let visible = false;
+              let active = false;
+              let resume = true;
+
+              function playRollout() {
+                // Native controls remain available if the browser blocks autoplay.
+                video.play().catch(error => {
+                  if (!["AbortError", "NotAllowedError"].includes(error.name)) {
+                    console.warn("Cannot play rollout", video.src, error);
+                  }
+                });
+              }
+
+              function updatePlayback() {
+                const shouldPlay = visible && !document.hidden;
+                if (active === shouldPlay) return;
+                active = shouldPlay;
+                if (active) {
+                  if (resume) playRollout();
+                } else {
+                  resume = !video.paused;
+                  video.pause();
+                }
+              }
 
               function showRollout(step) {
                 page = (page + step + tasks.length) % tasks.length;
                 const [slug, task] = tasks[page];
                 const path = `./assets/paper/videos/benchmark-${id}-${slug}`;
-                video.pause();
                 video.poster = path + ".webp";
                 video.src = path + ".mp4";
                 video.setAttribute("aria-label", `${task} rollout in ${name}`);
                 player.querySelector(".rollout-task").textContent = task;
                 player.querySelector(".rollout-page").textContent = `${page + 1} / ${tasks.length}`;
+                if (step) playRollout();
               }
 
+              video.addEventListener("ended", () => showRollout(1));
               for (const button of player.querySelectorAll("button")) {
                 button.setAttribute("aria-label", `${button.ariaLabel} in ${name}`);
                 button.addEventListener("click", () => showRollout(Number(button.dataset.step)));
               }
               showRollout(0);
               document.getElementById("benchmark-videos").append(player);
+              const observer = new IntersectionObserver(([entry]) => {
+                visible = entry.isIntersecting;
+                updatePlayback();
+              });
+              observer.observe(video);
+              document.addEventListener("visibilitychange", updatePlayback);
             }
           </script>
           <h3>Comparison with a 2D world model</h3>
