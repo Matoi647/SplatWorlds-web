@@ -903,7 +903,8 @@
           </p>
           <p>
             We evaluated both π<sub>0.5</sub> policies without retraining by
-            replacing the lemon in PickPlaceLemon with four unseen fruits.
+            replacing the lemon in PickPlaceLemon with
+            <a href="#demo-task-fruits">four unseen fruits</a>.
             SplatWorlds outperformed RoboSplat on all four.
           </p>
           <figure class="research-figure" id="unseen-object-results">
@@ -1223,7 +1224,15 @@
       const worlds = document.getElementById("worlds");
       const demo = document.getElementById("demo");
 
-      function openDemoSource() {
+      function openDemoTarget() {
+        const task = location.hash.match(/^#demo-task-([a-z0-9]+)$/)?.[1];
+        if (task) {
+          const tab = document.getElementById(`task-${task}`);
+          if (!tab) return;
+          tab.click();
+          demo.scrollIntoView();
+          return;
+        }
         const match = location.hash.match(/^#demo-([a-z0-9]+)(?:-(\d{5}))?$/);
         if (!match) return;
         const [, source, scene] = match;
@@ -1238,18 +1247,18 @@
 
       // The viewer builds the scene groups after loading its manifest.
       if (worlds.querySelector(".world-card")) {
-        openDemoSource();
+        openDemoTarget();
       } else {
         const observer = new MutationObserver(() => {
           observer.disconnect();
-          openDemoSource();
+          openDemoTarget();
         });
         observer.observe(worlds, { childList: true });
       }
-      window.addEventListener("hashchange", openDemoSource);
+      window.addEventListener("hashchange", openDemoTarget);
       document.querySelectorAll('a[href^="#demo-"]').forEach(link => {
         link.addEventListener("click", () => {
-          if (link.hash === location.hash) openDemoSource();
+          if (link.hash === location.hash) openDemoTarget();
         });
       });
     </script>
