@@ -28,12 +28,12 @@
         font-size: 14.5px;
         line-height: 1.8;
       }
-      .scaling-findings {
+      .research-points {
         margin-top: 20px;
         padding-left: 1.25em;
         list-style: disc;
       }
-      .scaling-findings li::marker {
+      .research-points li::marker {
         color: var(--accent);
       }
       @media (max-width: 760px) {
@@ -333,9 +333,35 @@
         <section id="method" class="research-section">
           <h2 data-index="02">Method Overview</h2>
           <p class="section-lead">
-            SplatWorlds decouples static visual environments from dynamic
-            robot–object interactions. Isaac Sim computes the dynamics,
-            while 3D Gaussian Splatting (3DGS) renders the observations.
+            Robot manipulation data need both <strong>trajectory diversity</strong>
+            and <strong>visual environment diversity</strong> for policies to
+            generalize to unseen environments.
+          </p>
+          <ul class="research-points">
+            <li>
+              <p>
+                <strong>Real-world demonstrations</strong> are typically collected
+                in a small number of fixed environments.
+              </p>
+            </li>
+            <li>
+              <p>
+                <strong>Real2Sim</strong> methods rely on manually captured
+                images or videos to reconstruct real scenes.
+              </p>
+            </li>
+            <li>
+              <p>
+                <strong>2D world models</strong> typically generate each video
+                separately, limiting data reuse across environments.
+              </p>
+            </li>
+          </ul>
+          <p>
+            <strong>SplatWorlds</strong> scales visual environment diversity
+            with a generative 3D Gaussian Splatting (3DGS) world model. By
+            decoupling static visual environments from dynamic robot–object
+            interactions, we can reuse each interaction across many environments.
           </p>
           <div class="method-steps">
             <article>
@@ -668,7 +694,7 @@
               scene-bootstrap confidence intervals.
             </figcaption>
           </figure>
-          <ul class="scaling-findings">
+          <ul class="research-points">
             <li>
               <p>
                 <strong>π<sub>0.5</sub></strong> shows steady gains in
