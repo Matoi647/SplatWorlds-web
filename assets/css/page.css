@@ -1,0 +1,130 @@
+.paper-header .paper-title {
+  max-width: none;
+}
+@media (max-width: 719px) {
+  .paper-title br {
+    display: none;
+  }
+}
+#method > img {
+  background: white;
+}
+.research-points {
+  margin-top: 20px;
+  padding-left: 1.25em;
+  list-style: disc;
+}
+.research-points li::marker {
+  color: var(--accent);
+}
+.benchmark-videos figcaption,
+.rollout-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.benchmark-videos figcaption {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.benchmark-videos .source-label {
+  display: block;
+  font-size: 14px;
+}
+.rollout-page {
+  font-family: var(--mono);
+  white-space: nowrap;
+}
+.rollout-controls button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: var(--text);
+  border: 1px solid var(--line-strong);
+  background: #ffffff08;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.rollout-controls button:is(:hover, :focus-visible) {
+  color: var(--accent);
+  border-color: currentColor;
+}
+.rollout-controls svg {
+  width: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.more-right {
+  mask-image: linear-gradient(to left, transparent, black 24px);
+}
+.bar-chart-scroll.more-left {
+  mask-image: linear-gradient(to right, transparent, black 24px);
+}
+.bar-chart-scroll.more-left.more-right {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 24px,
+    black calc(100% - 24px),
+    transparent
+  );
+}
+.table-scroll:is(.more-left, .more-right) tr > :first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--surface-solid);
+  box-shadow: 1px 0 var(--line);
+  white-space: normal;
+  min-width: 96px;
+  max-width: 130px;
+}
+.table-scroll:is(.more-left, .more-right) .our-result > :first-child {
+  background: #17262d;
+}
+.table-scroll:is(.more-left, .more-right) .best-result > :first-child {
+  background: #20353c;
+}
+.show-context tbody th[data-context]::after {
+  content: attr(data-context);
+  display: block;
+  font: 11px/1.4 var(--mono);
+  color: var(--muted);
+  margin-top: 3px;
+}
+.bar-chart-card {
+  container-type: inline-size;
+}
+@container (max-width: 739px) {
+  .bar-chart-legend {
+    display: grid;
+    gap: 6px;
+  }
+  .bar-chart-legend span::after {
+    content: attr(data-summary);
+    margin-left: auto;
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Synthetic-only runs use stripes. Co-training keeps the solid method colors. */
+#real-world .chart-patterns {
+  position: absolute;
+}
+#real-world-results :is(.real-method-1, .real-method-2) .bar-chart-sheen {
+  fill: url(#synthetic-stripes);
+}
+#real-world-results .bar-chart-legend i {
+  width: 14px;
+  height: 12px;
+}
+#real-world-results :is(.real-method-1, .real-method-2) i {
+  background-image: repeating-linear-gradient(
+    135deg,
+    #09111b8c 0 2px,
+    transparent 2px 5px
+  );
+}
