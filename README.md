@@ -10,9 +10,13 @@ East China Normal University · AAAI 2027
 
 ```bibtex
 @inproceedings{he2027splatworlds,
-  title     = {SplatWorlds: Scaling Visual Environment Diversity with 3D Gaussian Splatting World Model for Generalizable Robot Manipulation},
-  author    = {He, Wenzhi and Li, Yang},
-  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
-  year      = {2027}
+  author        = {He, Wenzhi and Li, Yang},
+  title         = {SplatWorlds: Scaling Visual Environment Diversity with 3D Gaussian Splatting World Model for Generalizable Robot Manipulation},
+  booktitle     = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year          = {2027},
+  eprint        = {2612.40948},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.RO},
+  url           = {https://arxiv.org/abs/2612.40948}
 }
 ```
